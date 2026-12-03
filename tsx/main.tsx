@@ -1,11 +1,5 @@
-import Coingecko from '@coingecko/coingecko-typescript';
 import ReactDOM from 'react-dom/client';
 import React, { useState, useEffect } from 'react';
-
-// const client = new Coingecko({
-//   demoAPIKey: 'CG-smzCq38wXMvD4KybgPKqLvJS',
-//   environment: 'demo',
-// });
 
 interface CoinItem {
     id: string;
@@ -19,11 +13,12 @@ function CoinList() {
   const [coins, setCoins] = useState<CoinItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [search, setSearch] = useState("");
 
   useEffect(() => {
     async function loadCoins() {
       try {
-        const response = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=10&page=1");
+        const response = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=100&page=1");
      
         if(!response.ok){
           throw new Error(`Ошибка сервера: ${response.status}`);
@@ -41,28 +36,34 @@ function CoinList() {
     loadCoins();
   }, []);
 
-  if(loading){
-    return <p>Загрузка...</p>
-  }
+  if(loading) return <p>Загрузка...</p>
+  if(error) return <p>Не удалось загрузить данные: {error}</p>
 
-  if(error){
-    return <p>Не удалось загрузить данные: {error}</p>
-  }
-
-  if(coins.length === 0){
-    return <p>Монеты не найдены</p>
-  }
+  const filteredCoins = coins.filter((coin) =>
+    coin.name.toLowerCase().includes(search.toLowerCase()) || coin.symbol.toLowerCase().includes(search.toLowerCase())
+  );
 
   return (
     <div>
-      {coins.map((coin) => (
-        <div key={coin.id} className="card-text">
-          <p>Монета: {coin.name}</p>
-          <p>Символ: {coin.symbol}</p>
-          <p>Цена в USDT: {coin.current_price}</p>
-          <img src={coin.image} alt="" />
-        </div>
-      ))}
+      <input
+        type="text"
+        value={search}
+        onChange={(e) => setSearch(e.target.value)}
+        placeholder="Найти монету"
+      />
+  
+      {filteredCoins.length === 0 ? (
+        <p>Монеты не найдены</p>
+      ) : (
+        filteredCoins.map((coin) => (
+          <div key={coin.id} className="card-text">
+            <p>Монета: {coin.name}</p>
+            <p>Символ: {coin.symbol}</p>
+            <p>Цена в USDT: {coin.current_price}</p>
+            <img src={coin.image} alt={coin.name} />
+          </div>
+        ))
+      )}
     </div>
   );
 }
