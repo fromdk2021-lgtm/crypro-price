@@ -1,8 +1,8 @@
 @import 'tailwindcss';
 
 .card-text{
+    gap: 10px;
     border: 2px solid #000;
     border-radius: 8px;
-    padding: 16px;
     max-width: 200px;
 }

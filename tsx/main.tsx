@@ -18,7 +18,7 @@ function CoinList() {
   useEffect(() => {
     async function loadCoins() {
       try {
-        const response = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=100&page=1");
+        const response = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=250&page=1");
      
         if(!response.ok){
           throw new Error(`Ошибка сервера: ${response.status}`);
@@ -44,28 +44,36 @@ function CoinList() {
   );
 
   return (
-    <div>
+    <div className="flex flex-col items-center p-4 w-full">
+      
       <input
         type="text"
         value={search}
         onChange={(e) => setSearch(e.target.value)}
         placeholder="Найти монету"
+        className="mb-6 w-full max-w-[300px] border-2 border-black rounded-lg p-2"
       />
-  
+
       {filteredCoins.length === 0 ? (
-        <p>Монеты не найдены</p>
+        <p className="text-center text-gray-500">Монеты не найдены</p>
       ) : (
-        filteredCoins.map((coin) => (
-          <div key={coin.id} className="card-text">
-            <p>Монета: {coin.name}</p>
-            <p>Символ: {coin.symbol}</p>
-            <p>Цена в USDT: {coin.current_price}</p>
-            <img src={coin.image} alt={coin.name} />
-          </div>
-        ))
+        <div className="flex flex-wrap justify-center gap-4 w-full">
+          {filteredCoins.map((coin) => (
+            <div
+              key={coin.id}
+              className="card-text w-full max-w-[200px] border-2 border-black rounded-lg p-4 flex flex-col items-center"
+            >
+              <img src={coin.image} alt={coin.name} className="w-12 h-12 mb-2" />
+              <p className="font-bold">{coin.name}</p>
+              <p className="uppercase text-sm">{coin.symbol}</p>
+              <p className="mt-1">${coin.current_price}</p>
+            </div>
+          ))}
+        </div>
       )}
+      
     </div>
-  );
+  );  
 }
 
 const root = ReactDOM.createRoot(document.getElementById('root')!);
