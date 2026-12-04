@@ -15,6 +15,15 @@ function CoinList() {
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
 
+  const [darkMode, setDarkMode] = useState(() => {
+    return localStorage.getItem("theme") === "dark";
+  });
+
+  useEffect(() => {
+    document.documentElement.classList.toggle("dark", darkMode);
+    localStorage.setItem("theme", darkMode ? "dark" : "light");
+  }, [darkMode]);
+
   useEffect(() => {
     async function loadCoins() {
       try {
@@ -45,27 +54,35 @@ function CoinList() {
 
   return (
     <div className="flex flex-col items-center p-4 w-full">
-      
-      <input
-        type="text"
-        value={search}
-        onChange={(e) => setSearch(e.target.value)}
-        placeholder="Найти монету"
-        className="mb-6 w-full max-w-[300px] border-2 border-black rounded-lg p-2"
-      />
+      <div className="mb-6 flex items-center justify-center gap-3 w-full max-w-[400px]">
+        <input
+          type="text"
+          value={search}
+          onChange={(e) => setSearch(e.target.value)}
+          placeholder="Найти монету"
+          className="w-full border-2 border-black dark:border-slate-500 rounded-lg p-2 bg-white dark:bg-slate-800 text-black dark:text-white"
+        />
+
+        <button
+            onClick={() => setDarkMode(!darkMode)}
+            className="shrink-0 border-2 border-black dark:border-slate-500 rounded-lg px-4 py-2 font-medium bg-gray-100 dark:bg-slate-800 hover:opacity-80 cursor-pointer"
+          >
+            {darkMode ? "🌙" : "☀️"}
+        </button>
+      </div>
 
       {filteredCoins.length === 0 ? (
-        <p className="text-center text-gray-500">Монеты не найдены</p>
+        <p className="text-gray-500 dark:text-gray-400">Монеты не найдены</p>
       ) : (
         <div className="flex flex-wrap justify-center gap-4 w-full">
           {filteredCoins.map((coin) => (
             <div
               key={coin.id}
-              className="card-text w-full max-w-[200px] border-2 border-black rounded-lg p-4 flex flex-col items-center"
+              className="w-full max-w-[200px] border-2 border-black dark:border-slate-600 bg-white dark:bg-slate-800 rounded-lg p-4 flex flex-col items-center text-center"
             >
               <img src={coin.image} alt={coin.name} className="w-12 h-12 mb-2" />
               <p className="font-bold">{coin.name}</p>
-              <p className="uppercase text-sm">{coin.symbol}</p>
+              <p className="uppercase text-sm text-gray-600 dark:text-gray-400">{coin.symbol}</p>
               <p className="mt-1">${coin.current_price}</p>
             </div>
           ))}
