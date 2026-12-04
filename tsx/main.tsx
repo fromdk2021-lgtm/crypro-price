@@ -14,6 +14,7 @@ function CoinList() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [search, setSearch] = useState("");
+  const [secondsLeft, setSecondsLeft] = useState(60);
 
   const [darkMode, setDarkMode] = useState(() => {
     return localStorage.getItem("theme") === "dark";
@@ -24,25 +25,42 @@ function CoinList() {
     localStorage.setItem("theme", darkMode ? "dark" : "light");
   }, [darkMode]);
 
-  useEffect(() => {
-    async function loadCoins() {
-      try {
-        const response = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=250&page=1");
-     
-        if(!response.ok){
-          throw new Error(`Ошибка сервера: ${response.status}`);
-        }
-
-        const data: CoinItem[] = await response.json();
-        setCoins(data);
-      }catch(e){
-        setError(e instanceof Error ? e.message : "Неизвестная ошибка");
-      }finally{
-        setLoading(false);
+  async function loadCoins() {
+    setLoading(true);
+    setError(null);
+    try {
+      const response = await fetch("https://api.coingecko.com/api/v3/coins/markets?vs_currency=usd&per_page=250&page=1");
+   
+      if(!response.ok){
+        throw new Error(`Ошибка сервера: ${response.status}`);
       }
-    }
 
+      const data: CoinItem[] = await response.json();
+      setCoins(data);
+      setSecondsLeft(60);
+    }catch(e){
+      setError(e instanceof Error ? e.message : "Неизвестная ошибка");
+    }finally{
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
     loadCoins();
+  }, []);
+
+  useEffect(() => {
+    const timer = setInterval(() => {
+      setSecondsLeft((prev) => {
+        if (prev <= 1) {
+          loadCoins();
+          return 60;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(timer);
   }, []);
 
   if(loading) return <p>Загрузка...</p>
@@ -71,13 +89,16 @@ function CoinList() {
         </button>
 
         <button
-            onClick={() => window.location.reload()}
-            className="border-2 border-black dark:border-slate-500 rounded-lg px-4 py-2 cursor-pointer"
-          >
-            🔄 Обновить
+          onClick={loadCoins}
+          disabled={loading}
+          className="border-2 border-black dark:border-slate-500 rounded-lg px-4 py-2 font-medium bg-gray-100 dark:bg-slate-800 hover:opacity-80 disabled:opacity-50 cursor-pointer"
+        >
+          {loading ? "⏳ Обновляем..." : "🔄 Обновить"}
         </button>
 
       </div>
+
+      {error && <p className="text-red-500 mb-4">Не удалось загрузить данные: {error}</p>}
 
       {filteredCoins.length === 0 ? (
         <p className="text-gray-500 dark:text-gray-400">Монеты не найдены</p>
