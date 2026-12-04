@@ -69,6 +69,14 @@ function CoinList() {
           >
             {darkMode ? "🌙" : "☀️"}
         </button>
+
+        <button
+            onClick={() => window.location.reload()}
+            className="border-2 border-black dark:border-slate-500 rounded-lg px-4 py-2 cursor-pointer"
+          >
+            🔄 Обновить
+        </button>
+
       </div>
 
       {filteredCoins.length === 0 ? (
