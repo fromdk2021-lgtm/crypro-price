@@ -31,7 +31,7 @@ React, TypeScript, Vite, Tailwind CSS, CoinGecko API
 Нужен Node.js 18 или новее.
 
     git clone https://github.com/fromdk2021-lgtm/crypro-price.git
-    cd название-репозитория
+    cd crypro-price
     npm install
     npm run dev
 
